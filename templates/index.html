@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureCipher Lab</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <canvas id="networkCanvas" aria-hidden="true"></canvas>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="container-xxl d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="brand-mark">SecureCipher Lab</div>
+        <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="#workspace">进入工作台</a>
+      </div>
+    </header>
+
+    <main class="container-xxl pb-5">
+      <section class="hero-grid">
+        <article class="hero-card">
+          <h1>密码算法演示平台</h1>
+
+          <div class="hero-actions">
+            <a class="btn btn-accent btn-lg rounded-pill px-4" href="#workspace">开始实验</a>
+          </div>
+        </article>
+
+        <aside class="hero-panel">
+          <div class="panel-heading">
+            <h2>能力分层</h2>
+          </div>
+
+          <div class="stack-list">
+            <div class="stack-item">
+              <span class="stack-tag tag-encoding">编码</span>
+              <strong>Base64 / UTF-8</strong>
+            </div>
+            <div class="stack-item">
+              <span class="stack-tag tag-hash">哈希</span>
+              <strong>SHA1 / SHA256 / SHA3 / RIPEMD160 / HMAC / PBKDF2</strong>
+            </div>
+            <div class="stack-item">
+              <span class="stack-tag tag-symmetric">对称加密</span>
+              <strong>AES / SM4 / RC6</strong>
+            </div>
+            <div class="stack-item">
+              <span class="stack-tag tag-asymmetric">非对称加密</span>
+              <strong>RSA-1024 / RSA-SHA1 / ECC-160 / ECDSA</strong>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="workspace-section" id="workspace">
+        <div class="row g-4">
+          <div class="col-12">
+            <section class="surface-card studio-card">
+              <div class="section-head">
+                <h3>实验工作台</h3>
+              </div>
+
+              <ul class="nav nav-pills mode-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="visual-tab" data-bs-toggle="pill" data-bs-target="#visual-pane" type="button" role="tab">可视化构建</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="raw-tab" data-bs-toggle="pill" data-bs-target="#raw-pane" type="button" role="tab">原始 JSON</button>
+                </li>
+              </ul>
+
+              <div class="tab-content">
+                <div class="tab-pane fade show active" id="visual-pane" role="tabpanel">
+                  <form id="visualForm" class="mt-4">
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <label class="form-label">功能选择</label>
+                        <select class="form-select glass-input" id="algorithmSelect"></select>
+                      </div>
+                    </div>
+
+                    <div id="visualHint" class="form-hint mt-3"></div>
+                    <div id="dynamicFields" class="row g-3 mt-1"></div>
+
+                    <div class="inline-result-card d-none mt-4" id="visualResultCard">
+                      <div class="result-heading">
+                        <h4 id="visualResultTitle">执行结果</h4>
+                        <p class="result-caption">显示当前操作的主要输出</p>
+                      </div>
+                      <pre class="inline-result-panel" id="visualResultContent"></pre>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                      <button class="btn btn-accent rounded-pill px-4" id="executeActionBtn" type="submit">执行请求</button>
+                      <button class="btn btn-outline-light rounded-pill px-4" id="exampleBtn" type="button">填充示例</button>
+                      <button class="btn btn-outline-light rounded-pill px-4" id="syncRawBtn" type="button">同步到原始 JSON</button>
+                      <button class="btn btn-outline-light rounded-pill px-4" id="applyVaultBtn" type="button">回填最近生成密钥</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="tab-pane fade" id="raw-pane" role="tabpanel">
+                  <div class="row g-4 mt-2">
+                    <div class="col-lg-6">
+                      <div class="inner-card h-100">
+                        <div class="card-title-row">
+                          <h4>原始请求 JSON</h4>
+                        </div>
+                        <textarea id="rawRequest" class="form-control code-input" spellcheck="false"></textarea>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                          <button class="btn btn-accent rounded-pill px-4" id="runRawBtn" type="button">执行 JSON 请求</button>
+                          <button class="btn btn-outline-light rounded-pill px-4" id="formatRawBtn" type="button">格式化</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-6">
+                      <div class="inner-card h-100">
+                        <div class="card-title-row">
+                          <h4>接口响应 JSON</h4>
+                        </div>
+                        <pre class="code-panel tall-panel" id="rawResponse"></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
